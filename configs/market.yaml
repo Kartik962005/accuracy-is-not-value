@@ -1,9 +1,19 @@
-# SDAC harmonised price limits used for projection (clipping) and quality checks.
-# TODO: look these up once from an official source (SDAC / NEMO Committee / EPEX SPOT),
-# fill them in with the source URL and the date you checked, and lock them in prereg #1.
-# Do NOT guess: the limits have changed before and can change again.
+# SDAC harmonised price limits, used for projection (clipping) and quality checks.
+# Checked 17 Dec 2026. Lock the "current" values in preregistration #1.
 sdac_price_limits_eur_mwh:
-  floor: null
-  cap: null
-  source_url: null
-  checked_on: null
+  current:
+    floor: -600.0
+    cap: 4000.0
+  history:
+    # Each entry applies from its first delivery day (inclusive) until the next entry.
+    - {from_delivery: "2022-01-01", floor: -500.0, cap: 4000.0}
+    - {from_delivery: "2026-05-29", floor: -600.0, cap: 4000.0}
+  sources:
+    - "ACER Decision 02/2026 (HMMCP SDAC), Annex I: reference maximum +4000 EUR/MWh, +500 step rule"
+    - "https://www.acer.europa.eu/sites/default/files/documents/Individual%20Decisions_annex/ACER-Decision-02-2026-AnnexI.pdf"
+    - "NEMO Committee notice: minimum -600 EUR/MWh from trading date 28 May 2026 (delivery 29 May)"
+    - "https://www.nemo-committee.eu/assets/files/harmonised-minimum-clearing-price-for-sdac-to-be-set-to-600-eur-per-mwh-starting-from-the-28th-may-2026-(trading-date).pdf"
+  checked_on: "2026-12-17"
+  note: >
+    The cap can rise automatically by 500 EUR/MWh if a clearing price exceeds 70% of it.
+    Re-check before locking preregistration #1 and after any extreme price event.

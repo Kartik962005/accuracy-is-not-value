@@ -20,12 +20,15 @@ secondary:
 
 costs:
   # Mukherjee & Panda: Rs 1,062.5 per MWh cycled (wear), Rs 20/MWh per side (fee).
-  # TODO before prereg #1: convert to EUR at the ECB reference rate on the prereg date.
+  # PROVISIONAL rate: ECB reference rate of 16 Dec 2026. Replace with the rate on the
+  # preregistration date before locking prereg #1 (python -m ainv.tools.ecb_rate).
   wear_inr_per_mwh_cycled: 1062.5
   fee_inr_per_mwh_per_side: 20.0
-  eur_per_inr: null          # fill in: ECB reference rate on prereg date, and note the date
-  ecb_rate_date: null
+  inr_per_eur: 98.5785
+  ecb_rate_date: "2026-12-16"
+  rate_status: provisional
   wear_split: {buy: 0.5, sell: 0.5}
+  # Resulting per-MWh costs: omega_b = omega_s = (0.5 * 1062.5 + 20) / 98.5785 = 5.59 EUR/MWh
 
 solver:
   lp_method: "highs"
