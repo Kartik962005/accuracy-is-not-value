@@ -104,12 +104,12 @@ never published either.
 *Claude Code updates this after every module.*
 
 **Phase:** December 2026 — set-up
-**Next step:** finish the December checklist in §4, then run `/build-module scaffold`.
+**Next step:** push the first commit, set `AINV_DATA_DIR` in `.env`, then run `/build-module scaffold`.
 
 | Area | Status |
 |---|---|
 | Project folder, guidebook, spec, Claude Code settings & skills | ✅ done (9 Dec 2026) |
-| Git repository initialised locally | ✅ done — first commit pending your OK |
+| Git repository initialised locally | ✅ done — first commit `ec2fc14` (17 Dec 2026) |
 | ENTSO-E account | ✅ registered (9 Dec 2026) |
 | ENTSO-E API access | ✅ granted (10 Dec 2026) |
 | ENTSO-E token generated and saved in `.env` | ✅ done and tested (10 Dec 2026) — HTTP 200, PT15M, 96 points |
@@ -117,9 +117,10 @@ never published either.
 | GitHub repos | ✅ created (17 Dec 2026): [Kartik962005/accuracy-is-not-value](https://github.com/Kartik962005/accuracy-is-not-value) (public), [Kartik962005/ainv-data](https://github.com/Kartik962005/ainv-data) (private) |
 | Git name + email set | ✅ "Kartik Gupta", GitHub noreply address (keeps your Gmail out of public commits) |
 | Local folder linked to public repo (`origin`) | ✅ done; first commit made locally |
-| GitHub CLI login (`gh auth login`) | ⬜ to do (you) — needed before the first `git push` |
+| GitHub CLI login (`gh auth login`) | ✅ logged in as Kartik962005 (17 Dec 2026) |
 | First push to GitHub | ⬜ to do (you) — `git push -u origin main` |
-| Private repo cloned to `C:\code\ainv-data` | ⬜ to do (you) |
+| Private repo cloned to `C:\code\ainv-data` | ✅ done (17 Dec 2026) — empty until January's data modules |
+| `AINV_DATA_DIR=C:\code\ainv-data` set in `.env` | ⬜ to do (you) |
 | Practice module `scaffold` | ⬜ not started |
 | Reading notes (5 papers) | ⬜ to do |
 | Email Dr. Panda for replication package | ⬜ to do |
@@ -479,6 +480,8 @@ Status values: ⬜ not started · 🔨 built – awaiting study · 📖 studying
 - **2026-12-17** — GitHub repos created (public `accuracy-is-not-value`, private `ainv-data`).
   Git identity set to the GitHub noreply email; `origin` linked; first commit of the set-up files
   made on `main` (not yet pushed).
+- **2026-12-17** — GitHub CLI logged in. Private repo `ainv-data` cloned to `C:\code\ainv-data`,
+  outside OneDrive, because it will hold many Parquet snapshot files.
 - **2026-12-09** — ENTSO-E account registered. Next: API-access email, then token into `.env`.
 - **2026-12-09** — Project created in `Documents/accuracy-is-not-value`: folder skeleton,
   `CLAUDE.md`, `.claude/settings.json`, four skills (build-module, check-comments, quiz, explain),
