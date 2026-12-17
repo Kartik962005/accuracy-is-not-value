@@ -1,4 +1,4 @@
-"""Statistics: DM by hand, HAC, Holm, block bootstrap reproducibility, H1 and H2 on synthetic scores."""
+"""Statistics: DM by hand, HAC, Holm, block bootstrap, H1 and H2 on synthetic scores."""
 
 import numpy as np
 import pandas as pd

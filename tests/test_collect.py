@@ -27,9 +27,22 @@ def test_backfill_resumes(tmp_path, monkeypatch):
     n, finished = collect.backfill(tmp_path, date(2026, 1, 1), date(2026, 3, 31), budget_s=-1)
     assert not finished and n == 0 and calls == []
     n, finished = collect.backfill(tmp_path, date(2026, 1, 1), date(2026, 1, 31))
-    assert finished and len(calls) == len(collect.GROUPS)
+    assert finished and len(calls) == 1 + 1 + 5  # price, load monthly; wind/solar in 7-day pieces
     calls.clear()
     n, finished = collect.backfill(tmp_path, date(2026, 1, 1), date(2026, 2, 28))
-    feb_start = pd.Timestamp("2026-01-31 23:00", tz="UTC")
-    assert finished and len(calls) == len(collect.GROUPS)
-    assert all(c[1] == feb_start for c in calls)
+    assert finished and len(calls) == 1 + 1 + 4
+    assert min(c[1] for c in calls) == pd.Timestamp("2026-01-31 23:00", tz="UTC")
+
+
+def test_fetch_split_halves_on_server_error(monkeypatch):
+    calls = []
+    ok = _fake_fetch(calls)
+
+    def flaky(group, zone, start, end):
+        if end - start > pd.Timedelta(days=2):
+            raise collect.EntsoeError("HTTP 599")
+        return ok(group, zone, start, end)
+
+    monkeypatch.setattr(collect, "fetch_group", flaky)
+    df = collect.fetch_split("price", "DE_LU", date(2026, 1, 1), date(2026, 1, 8))
+    assert len(df) == 8 * 96 and df["ts_utc"].is_unique

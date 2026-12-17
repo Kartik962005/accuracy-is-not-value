@@ -24,11 +24,12 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import pandas as pd
+import requests
 
 from ainv.config import data_dir
 from ainv.data.calendar import BERLIN, QUARTER_HOUR_START, delivery_bounds
 from ainv.data.checks import check_day, log_issues
-from ainv.data.entsoe_client import GROUPS, fetch_group
+from ainv.data.entsoe_client import GROUPS, EntsoeError, fetch_group
 from ainv.data.snapshot import write_snapshots
 
 ZONE = "DE_LU"
@@ -63,13 +64,20 @@ def collect_live(ddir: Path, zone: str = ZONE) -> int:
     today = _now().tz_convert(BERLIN).date()
     start, _ = delivery_bounds(today - timedelta(days=1))
     _, end = delivery_bounds(today + timedelta(days=1))
-    total = 0
+    total, failed = 0, []
     for group in GROUPS:
         fetched_at = _now()
-        df = fetch_group(group, zone, start, end)
+        try:
+            df = fetch_group(group, zone, start, end)
+        except (EntsoeError, requests.RequestException) as exc:
+            failed.append(group)
+            print(f"[live] {group}: FAILED ({exc}); other series continue")
+            continue
         written = write_snapshots(df, ddir, fetched_at, vintage="live")
         total += _record(written, ddir, fetched_at)
         print(f"[live] {group}: {len(df)} rows fetched, {len(written)} new snapshot file(s)")
+    if failed:
+        raise EntsoeError(f"live collection failed for {failed} (saved the rest)")
     return total
 
 
@@ -83,6 +91,32 @@ def _month_chunks(start: date, end: date):
 
 
 PROGRESS_FILE = "logs/backfill_progress.json"
+CHUNK_DAYS = {"price": 31, "load_fc": 31, "wind_solar_fc": 7}
+
+
+def fetch_split(group: str, zone: str, a: date, b: date) -> pd.DataFrame:
+    """Fetch delivery days [a, b]; if ENTSO-E fails (e.g. server timeout on a large request),
+    split the range in half and fetch each half, down to single days."""
+    s, _ = delivery_bounds(a)
+    _, e = delivery_bounds(b)
+    try:
+        return fetch_group(group, zone, s, e)
+    except (EntsoeError, requests.RequestException):
+        if a >= b:
+            raise
+        mid = a + (b - a) // 2
+        print(f"[backfill] {group} {a}..{b} failed; splitting at {mid}")
+        return pd.concat([fetch_split(group, zone, a, mid),
+                          fetch_split(group, zone, mid + timedelta(days=1), b)],
+                         ignore_index=True)
+
+
+def _sub_chunks(a: date, b: date, days: int):
+    cur = a
+    while cur <= b:
+        last = min(cur + timedelta(days=days - 1), b)
+        yield cur, last
+        cur = last + timedelta(days=1)
 
 
 def backfill(ddir: Path, start: date, end: date, zone: str = ZONE,
@@ -105,14 +139,13 @@ def backfill(ddir: Path, start: date, end: date, zone: str = ZONE,
         if budget_s is not None and _time.monotonic() - t0 > budget_s:
             print(f"[backfill] time budget used; resuming from {a} next run")
             return total, False
-        s, _ = delivery_bounds(a)
-        _, e = delivery_bounds(b)
         for group in GROUPS:
-            fetched_at = _now()
-            df = fetch_group(group, zone, s, e)
-            written = write_snapshots(df, ddir, fetched_at, vintage="historical_latest")
-            total += _record(written, ddir, fetched_at)
-            print(f"[backfill] {a}..{b} {group}: {len(df)} rows, {len(written)} file(s)")
+            for ca, cb in _sub_chunks(a, b, CHUNK_DAYS.get(group, 31)):
+                fetched_at = _now()
+                df = fetch_split(group, zone, ca, cb)
+                written = write_snapshots(df, ddir, fetched_at, vintage="historical_latest")
+                total += _record(written, ddir, fetched_at)
+                print(f"[backfill] {ca}..{cb} {group}: {len(df)} rows, {len(written)} file(s)")
         done.add(key)
         progress_path.write_text(json.dumps(sorted(done), indent=2))
     return total, True
