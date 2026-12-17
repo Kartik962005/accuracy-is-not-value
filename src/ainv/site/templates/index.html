@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Does the most accurate forecast make the most money?</h1>
+  <p>Every morning before Europe's 12:00 day-ahead auction we forecast Germany's quarter-hour
+  electricity prices for tomorrow with several models, seal the forecasts with a SHA-256 hash,
+  let a simulated 1&nbsp;MW / 4&nbsp;MWh battery trade on each one, and rank the models twice:
+  by accuracy and by money.</p>
+  {% set sec = live if live.days else pilot %}
+  {% if sec.days %}
+  <p class="headline">Over <b>{{ sec.days }}</b> {{ 'live' if live.days else 'pilot' }} days,
+  Kendall's τ between the accuracy ranking and the value ranking is
+  <b>{{ sec.tau if sec.tau is not none else 'n/a' }}</b> (1 = identical order).</p>
+  {% elif retrospective.days %}
+  <p class="headline">Retrospective test ({{ retrospective.days }} past days): τ between the
+  accuracy and value rankings = <b>{{ retrospective.tau }}</b>. Sealed live forecasts start
+  {{ live_from }}.</p>
+  {% endif %}
+</section>
+{% if latest %}
+<section>
+  <h2>Forecasts for {{ latest.delivery_day }} <small class="tag">{{ latest.phase }}</small></h2>
+  <p class="meta">Sealed {{ latest.issued_at_utc }} · SHA-256 <code>{{ latest.sha256[:16] }}…</code></p>
+  <div class="chart"><canvas id="fc"></canvas></div>
+</section>
+{% else %}
+<section><p>No sealed forecast yet. The first one is sealed on the next morning run.</p></section>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="static/site.js"></script>
+<script>loadJSON('data/latest.json').then(d => d && forecastChart('fc', d));</script>
+{% endblock %}

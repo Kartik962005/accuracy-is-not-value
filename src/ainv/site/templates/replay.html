@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Battery replay</h1>
+<p>Pick a day to see what each model told the battery to do: positive = selling (discharging),
+negative = buying (charging), in MW per quarter-hour. Capture is the share of the perfect-foresight
+profit that the model's schedule earned that day. Actual prices are not shown.</p>
+<label>Day <select id="day"></select></label>
+<div class="chart"><canvas id="sched"></canvas></div>
+<div id="capture"></div>
+{% endblock %}
+{% block scripts %}
+<script src="static/site.js"></script>
+<script>initReplay();</script>
+{% endblock %}

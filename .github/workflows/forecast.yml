@@ -1,0 +1,64 @@
+# Morning job: seal tomorrow's forecasts before the 12:00 Brussels gate.
+# GitHub cron is UTC and can be late, so it fires every 20 min 08:00-09:40 UTC; the job itself acts
+# only between 10:00 and 10:55 Brussels time (winter 09:00-09:55 UTC, summer 08:00-08:55 UTC) and
+# only if tomorrow is not sealed yet.
+name: forecast
+
+on:
+  schedule:
+    - cron: "0,20,40 8-9 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ainv-pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AINV_DATA_DIR: ${{ github.workspace }}/data
+      ENTSOE_API_KEY: ${{ secrets.ENTSOE_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out private data repo
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/ainv-data
+          token: ${{ secrets.DATA_REPO_TOKEN }}
+          path: data
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          pip install uv==0.13.13
+          uv sync --frozen
+      - name: Collect fresh inputs
+        run: uv run python -m ainv.pipeline.collect live
+      - name: Commit snapshots to private repo
+        working-directory: data
+        run: |
+          git config user.name "ainv-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -q -m "Snapshots $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push -q
+          fi
+      - name: Forecast and seal
+        run: uv run python -m ainv.pipeline.daily forecast
+      - name: Commit sealed forecast
+        run: |
+          git config user.name "ainv-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add forecasts schedules
+          if ! git diff --cached --quiet; then
+            git commit -q -m "Seal forecast for $(date -u -d tomorrow +%Y-%m-%d)"
+            git pull -q --rebase
+            git push -q
+          fi

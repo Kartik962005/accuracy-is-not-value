@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Accuracy Is Not Value – Live{% endblock %}</title>
+  <link rel="stylesheet" href="static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">Accuracy Is Not Value <span>– Live</span></a>
+    <nav>
+      <a href="index.html">Tomorrow</a>
+      <a href="leaderboard.html">Leaderboards</a>
+      <a href="replay.html">Battery replay</a>
+      <a href="methods.html">Methods</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+  <footer>
+    Built {{ built_at_utc }}. Data source: ENTSO-E Transparency Platform. Actual prices are not
+    republished here; see the <a href="https://transparency.entsoe.eu/">ENTSO-E Transparency
+    Platform</a>. Code MIT; our forecasts, schedules and scores CC BY 4.0.
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

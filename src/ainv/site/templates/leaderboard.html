@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% macro board(sec, title, note) %}
+<section>
+  <h2>{{ title }} <small class="tag">{{ sec.days }} days</small></h2>
+  <p class="meta">{{ note }} {% if sec.tau is not none %}Kendall's τ (MAE rank vs regret rank) = <b>{{ sec.tau }}</b>.{% endif %}</p>
+  {% if sec.board %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Model</th><th>Accuracy rank</th><th>MAE €/MWh</th><th>rMAE</th>
+      <th>Spearman</th><th>Cheap-hit</th><th>Dear-hit</th>
+      <th>Value rank</th><th>Capture</th><th>Regret €/MW-yr</th></tr></thead>
+    <tbody>
+    {% for r in sec.board %}
+      <tr><td>{{ r.model }}</td><td>{{ r.rank_accuracy }}</td><td>{{ '%.2f'|format(r.mae) }}</td>
+        <td>{{ '%.3f'|format(r.rmae) if r.rmae is not none else '' }}</td>
+        <td>{{ '%.3f'|format(r.spearman) }}</td><td>{{ '%.2f'|format(r.cheap_hit) }}</td>
+        <td>{{ '%.2f'|format(r.dear_hit) }}</td><td><b>{{ r.rank_value }}</b></td>
+        <td>{{ '%.1f'|format(100 * r.capture) }}%</td>
+        <td>{{ '{:,.0f}'.format(r.regret_eur_per_mw_year) }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% else %}<p>No scored days yet.</p>{% endif %}
+</section>
+{% endmacro %}
+{% block content %}
+<h1>Leaderboards: accuracy and value side by side</h1>
+{{ board(live, "Live (preregistered)", "Sealed before the 12:00 gate; the preregistered evidence.") }}
+<section><h2>Rank flip</h2><p class="meta">Each line links a model's accuracy rank (left) to its value rank (right).</p>
+  <div class="chart"><canvas id="flip"></canvas></div>
+  <h3>Kendall's τ over time</h3><div class="chart small"><canvas id="tau"></canvas></div></section>
+{{ board(pilot, "Pilot (sealed, before preregistration)", "Sealed like live days but before the preregistration was locked: exploratory.") }}
+{{ board(retrospective, "Retrospective test", "Walk-forward on past days using the historical data vintage: secondary evidence.") }}
+{% endblock %}
+{% block scripts %}
+<script src="static/site.js"></script>
+<script>
+Promise.all(['live','pilot','retrospective'].map(k => loadJSON('data/' + k + '.json'))).then(([l,p,r]) => {
+  const sec = (l && l.days) ? l : ((p && p.days) ? p : r);
+  if (sec && sec.board.length) { rankFlip('flip', sec.board); tauChart('tau', sec.tau_series); }
+});
+</script>
+{% endblock %}

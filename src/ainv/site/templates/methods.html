@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Methods</h1>
+<h2>The question</h2>
+<p>In Europe's 15-minute day-ahead market, does ranking forecasts by accuracy pick the same models as
+ranking them by battery value? And does a decision-focused model beat a simple average of
+statistical forecasts (a replication of Mukherjee &amp; Panda, 2026)?</p>
+<h2>Daily protocol</h2>
+<ol>
+  <li><b>Cutoff 11:00 Brussels.</b> Each input is stored as a timestamped snapshot; a forecast for
+  delivery day D+1 may only use snapshots fetched before 11:00 on day D.</li>
+  <li><b>Seal before the 12:00 gate.</b> Forecasts are committed with a SHA-256 hash between 10:00
+  and 10:55. Sealed files are never edited; a missed day stays missed.</li>
+  <li><b>Score after prices are published.</b> Each forecast drives a battery linear program
+  (1&nbsp;MW, 4&nbsp;MWh, 85% round-trip efficiency, starts and ends empty, wear and fee costs).
+  We compare the profit it earns at the real prices with the perfect-foresight (oracle) profit.</li>
+</ol>
+<h2>Metrics</h2>
+<p><b>Accuracy:</b> MAE, RMSE, rMAE (vs naive-week). <b>Shape:</b> Spearman and Pearson curve
+correlation, cheap/dear-hit rates (overlap of the 8 cheapest/dearest quarter-hours), spread error.
+<b>Value:</b> realised profit, oracle profit, regret = oracle − realised, capture = Σ realised ÷ Σ oracle.</p>
+<h2>Models</h2>
+<p>Naive (D−1, week), OLS, histogram gradient boosting, LEAR (LASSO per quarter-hour), EW3 (equal
+average of OLS, HistGB, LEAR) and HistGB with load/wind/solar forecasts. Foundation models and
+decision-focused models join in later waves. All forecasts are clipped to the SDAC price limits.</p>
+<h2>Data licence</h2>
+<p>Day-ahead prices (ENTSO-E item 12.1.D) are not on ENTSO-E's free re-use list, so we never publish
+them, nor anything that rebuilds them (no per-quarter-hour errors or revenue). This site shows only our
+own forecasts, battery schedules and daily aggregate scores.</p>
+<h2>Preregistration</h2>
+<p>Hypotheses, models, settings and tests are locked on OSF before live results exist. Days before
+{{ live_from }} are labelled <i>pilot</i> or <i>retrospective</i>.</p>
+{% endblock %}
