@@ -6,7 +6,7 @@
 > and §12 in every module branch (this rule is in `CLAUDE.md`). If something here is out of date,
 > say "update the guidebook".
 >
-> Last updated: 17 Dec 2026
+> Last updated: 17 Dec 2026 (build phase 1)
 
 **Contents**
 1. [What this project is](#1-what-this-project-is)
@@ -17,7 +17,7 @@
 6. [How everything is linked together](#6-how-everything-is-linked-together)
 7. [Folder map](#7-folder-map)
 8. [Tools and libraries](#8-tools-and-libraries)
-9. [How we build: the six-step loop](#9-how-we-build-the-six-step-loop)
+9. [How we build](#9-how-we-build)
 10. [Module register](#10-module-register)
 11. [Glossary](#11-glossary)
 12. [Change log](#12-change-log)
@@ -101,133 +101,101 @@ never published either.
 
 ## 3. Status board
 
-*Claude Code updates this after every module.*
+*Claude Code updates this after every change.*
 
-**Phase:** December 2026 — set-up
-**Next step:** push the first commit, set `AINV_DATA_DIR` in `.env`, then run `/build-module scaffold`.
+**Phase:** Build (Dec 2026). Claude Code builds and commits everything; data collects itself.
+**Next step:** your one-time GitHub setup in §4 (about 10 minutes). After that, nothing is daily.
 
 | Area | Status |
 |---|---|
-| Project folder, guidebook, spec, Claude Code settings & skills | ✅ done (9 Dec 2026) |
-| Git repository initialised locally | ✅ done — first commit `ec2fc14` (17 Dec 2026) |
-| ENTSO-E account | ✅ registered (9 Dec 2026) |
-| ENTSO-E API access | ✅ granted (10 Dec 2026) |
-| ENTSO-E token generated and saved in `.env` | ✅ done and tested (10 Dec 2026) — HTTP 200, PT15M, 96 points |
-| uv, GitHub CLI, Claude Code CLI installed | ✅ done (10 Dec 2026) — uv 0.13.13, gh 2.106.1, Claude Code 2.1.341 (plus Python 3.12.10, Git 2.55, VS Code) |
-| GitHub repos | ✅ created (17 Dec 2026): [Kartik962005/accuracy-is-not-value](https://github.com/Kartik962005/accuracy-is-not-value) (public), [Kartik962005/ainv-data](https://github.com/Kartik962005/ainv-data) (private) |
-| Git name + email set | ✅ "Kartik Gupta", GitHub noreply address (keeps your Gmail out of public commits) |
-| Local folder linked to public repo (`origin`) | ✅ done; first commit made locally |
-| GitHub CLI login (`gh auth login`) | ✅ logged in as Kartik962005 (17 Dec 2026) |
-| First push to GitHub | ⬜ to do (you) — `git push -u origin main` |
-| Private repo cloned to `C:\code\ainv-data` | ✅ done (17 Dec 2026) — empty until January's data modules |
-| `AINV_DATA_DIR=C:\code\ainv-data` set in `.env` | ⬜ to do (you) |
-| Practice module `scaffold` | ⬜ not started |
-| Reading notes (5 papers) | ⬜ to do |
-| Email Dr. Panda for replication package | ⬜ to do |
-| Supervisors agreed (Dr. Kalla, Dr. Yadav) | ⬜ to do |
-| SDAC price limits looked up → `configs/market.yaml` | ⬜ to do |
+| Accounts: ENTSO-E token (tested), GitHub repos, `gh` login | ✅ done (9–17 Dec 2026) |
+| Python env (uv), pinned packages, ruff, pytest | ✅ done (17 Dec 2026) |
+| Data pipeline: ENTSO-E client, snapshots, as-of reads, calendar, quality checks | ✅ built + tested |
+| Automatic collection (`collect.yml`, every 30–60 min, incl. one-off backfill) | ✅ built — starts once §4 is done |
+| Battery LP + MILP fallback + oracle | ✅ built + tested (hand-solved toy = 16.25 €) |
+| Wave-1 models: naive D−1, naive week, OLS, HistGB, LEAR, EW3, HistGB-fundamentals | ✅ built + tested |
+| Daily seal job (`forecast.yml`) and score job (`score.yml`) | ✅ built + tested end-to-end |
+| Website (GitHub Pages): tomorrow, leaderboards, rank flip, replay, methods, about | ✅ built — goes live once §4 is done |
+| Retrospective backtest (Jan–Dec 2026) | 🔨 running on real data |
+| Foundation models (Chronos-2, TimesFM 2.5) | ⬜ next build phase |
+| Statistics: Diebold–Mariano, block bootstrap, τ intervals, H2 test | ⬜ next build phase |
+| Decision-focused models (anchored SPO+ V3/V4), NHITS | ⬜ later build phase |
+| Preregistration #1 on OSF | ⬜ you, before 25 Feb 2027 (needs your OSF account) |
+| Your one-time GitHub setup (§4) | ⬜ **to do (you)** |
+
+**Open items that need a real value before preregistration** (marked *provisional* in configs):
+
+| Item | Where | Status |
+|---|---|---|
+| EUR/INR rate for battery costs | `configs/battery.yaml` | provisional: ECB 16 Dec 2026 = 98.5785; re-set on the prereg date |
+| Mukherjee & Panda exact hyperparameters (OLS, HistGB, LEAR, DFL) | `src/ainv/models/*.py` | provisional defaults; you chose not to email for the replication package |
+| SDAC price limits | `configs/market.yaml` | ✅ −600 / +4000 €/MWh (checked 17 Dec 2026, ACER 02/2026) |
 
 ---
 
 ## 4. What to do now (step by step)
 
-Work top to bottom. Tick boxes here or in §3 as you go.
+### One-time GitHub setup (about 10 minutes) — then everything runs by itself
 
-### Step 1 — ENTSO-E API access (do this first: it takes up to 3 working days)
-- [x] Register at <https://transparency.entsoe.eu/> (top-right: Login → Register). *Done 9 Dec 2026.*
-- [x] Email **transparency@entsoe.eu**, subject **"RESTful API access"**, body: the email address
-      you registered with. *Sent 10 Dec 2026.*
-- [ ] When access arrives: log in → **My Account Settings** → **Generate a new token**.
-- [ ] Copy `.env.example` to `.env` in the project folder and paste the token after
-      `ENTSOE_API_KEY=`. `.env` is gitignored and Claude Code is blocked from reading it.
+Run each command in a terminal **in the project folder**.
 
-### Step 2 — Install the missing tools
-✅ *Done 10 Dec 2026: uv 0.13.13, GitHub CLI 2.106.1 and Claude Code 2.1.341 installed into
-`C:\Users\karti\.local\bin` and `C:\Program Files\GitHub CLI`. Open a new terminal for them to be
-found.* For reference, the commands were:
+**1. Create the token that lets GitHub Actions write to your private data repo.**
+Open <https://github.com/settings/personal-access-tokens/new> and fill in:
+- *Token name:* `ainv-data-writer` · *Expiration:* 1 year (put a reminder in your calendar)
+- *Repository access:* **Only select repositories** → `ainv-data`
+- *Permissions → Repository permissions → Contents:* **Read and write**
+- Click **Generate token** and copy it. Don't paste it into the chat.
 
+**2. Store the two secrets in the public repo.** Each command asks you to paste a value:
 ```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+gh secret set DATA_REPO_TOKEN
 ```
+(paste the token from step 1)
 ```powershell
-winget install --id GitHub.cli
+gh secret set ENTSOE_API_KEY
 ```
-```powershell
-irm https://claude.ai/install.ps1 | iex
-```
-Then open a **new** terminal and check:
-```powershell
-uv --version; gh --version; claude --version
-```
-Log in: run `gh auth login` (choose GitHub.com → HTTPS → browser) and `claude` (log in with your
-paid Claude plan).
+(paste your ENTSO-E token, the same one as in `.env`)
 
-Git does not know who you are yet — set your name and email once (use the email of your GitHub
-account, or GitHub's private `noreply` address from *Settings → Emails*):
+**3. Turn on the website (GitHub Pages, served by Actions).**
 ```powershell
-git config --global user.name "Your Name"
-```
-```powershell
-git config --global user.email "you@example.com"
+gh api -X POST repos/Kartik962005/accuracy-is-not-value/pages -f build_type=workflow
 ```
 
-> **OneDrive note.** This folder is inside OneDrive (`Documents` is synced). Git repos and Python
-> virtual environments in OneDrive can be slow or hit "file in use" errors. If that happens, either
-> right-click the folder → *Always keep on this device*, or move the project to `C:\code\`.
-> Keep the private data repo **outside** OneDrive if you can (e.g. `C:\code\ainv-data`), since it
-> will hold many Parquet files.
-
-### Step 3 — Create the two GitHub repos
-- [x] Public: <https://github.com/new> → name **`accuracy-is-not-value`**, Public,
-      **do not** add a README/licence (they already exist here).
-- [x] Private: <https://github.com/new> → name **`ainv-data`**, Private, add a README.
-- [ ] Link this folder to the public repo (replace `YOUR-USER`):
-```powershell
-git remote add origin https://github.com/Kartik962005/accuracy-is-not-value.git
-```
+**4. Push the code** (this also switches on the schedules):
 ```powershell
 git push -u origin main
 ```
-- [ ] Clone the private repo next to it, outside OneDrive if possible:
+
+**5. Start the first collection now** (it also does the one-off history download):
 ```powershell
-git clone https://github.com/Kartik962005/ainv-data.git C:\code\ainv-data
+gh workflow run collect
 ```
-  …and set `AINV_DATA_DIR=C:\code\ainv-data` in `.env`.
+Check it in the *Actions* tab: <https://github.com/Kartik962005/accuracy-is-not-value/actions>.
+A green tick means the data repo now has snapshots.
 
-### Step 4 — Learn the tool (about 1–2 hours)
-- [ ] Free **Claude Code 101** course at <https://academy.claude.com>.
-- [ ] Open the project in VS Code (`code .` in the folder) and run `claude` in VS Code's terminal,
-      so the code sits next to the conversation. You can also keep using the Claude desktop app's
-      Code tab on this folder — the skills and settings work in both.
+**What then happens automatically, every day, with no action from you:**
 
-### Step 5 — Practice module: `scaffold`
-- [ ] Start Claude Code in this folder (it opens in plan mode) and type `/build-module scaffold`.
-- [ ] It builds: `pyproject.toml`, `.github/workflows/tests.yml`, `tools/kg_check.py`,
-      `tools/hooks/pre-push`, and a small script that fetches one day of DE-LU prices and checks
-      there are 96 values.
-- [ ] Run the full loop (§9) once, quiz included.
+| Time (UTC) | Workflow | What it does |
+|---|---|---|
+| every 30 min 05:00–11:30, hourly 12:15–22:15 | `collect` | saves new snapshots to `ainv-data` |
+| every 20 min 08:00–09:40 | `forecast` | between 10:00 and 10:55 Brussels: seals tomorrow's forecasts |
+| 13:00 and 19:00 | `score` | scores sealed days, rebuilds and deploys the website |
+| every push | `tests` | lint + all tests |
 
-### Step 6 — Reading (one page of your own notes each, in `notes/reading/`)
-- [ ] Mukherjee & Panda (2026) — forecast projection and decision regret, battery arbitrage
-- [ ] Genov, Martinez Alonso & Bergmeir (2026) — EnergyBench
-- [ ] Maciejowska, Lipiecki & Uniejewski — statistical and economic evaluation of forecasts
-- [ ] Hirsch & Ziel (2026) — probabilistic forecasts and battery trading
-- [ ] Lipiecki & Weron (2026) — foundation models for price forecasting and battery arbitrage
-- [ ] Market basics: day-ahead auction, merit order, negative prices, the switch to 15 minutes
+GitHub emails you if a workflow fails. Glance at the Actions tab now and then.
 
-### Step 7 — People
-- [ ] Email Dr. Akash Ashirbad Panda (IIT Indore): you are preregistering a live European
-      replication; ask for the replication package.
-- [ ] Send Dr. Kalla (main supervisor) and Dr. Yadav (co-supervisor, deep learning) a one-page
-      proposal. Say plainly that Claude Code writes the code and show them the study loop (§9).
-      Agree a meeting every two weeks.
+### Later, when you choose
+- **Preregistration #1** (OSF, before 25 Feb 2027): only you can lock it. Ask Claude Code to draft
+  the text from `docs/SPEC.md` and the configs.
+- **Reading** (optional): the five papers listed in §5 explain the background for interviews.
+- **Learning the code**: each module has a study note in `notes/modules/`. Ask Claude Code
+  "explain <function>" any time.
 
-### Step 8 — Small data jobs
-- [ ] Look up the current SDAC harmonised price floor and cap from an official source and fill in
-      `configs/market.yaml` (with source URL and date).
-
-**December is done when:** the token works, `scaffold` has passed the whole loop, and your
-supervisors have agreed the plan.
+> **Local development note.** On this laptop, Windows *Smart App Control* blocks some brand-new
+> compiled Python packages, so scikit-learn is pinned to 1.7.2 (works here and on GitHub). The
+> local virtual environment lives at `C:\code\venvs\ainv` (outside OneDrive). To run anything
+> locally:
+> `$env:UV_PROJECT_ENVIRONMENT="C:/code/venvs/ainv"; uv run python -m pytest`
 
 ---
 
@@ -345,80 +313,74 @@ an expiry and a calendar reminder to renew).
 
 ## 8. Tools and libraries
 
-*Claude Code adds a row whenever a new dependency arrives.*
+*Claude Code adds a row whenever a new dependency arrives. Exact versions are pinned in
+`pyproject.toml` and `uv.lock`.*
 
-| Tool | What it does here | Why this one | Added |
+| Tool | Version | What it does here | Why this one |
 |---|---|---|---|
-| Python 3.12 | Language for everything | Mature data/ML ecosystem; runs on Windows and Ubuntu | Dec 2026 |
-| Git + GitHub | Version control; sealed-forecast history is the proof of no hindsight | Push timestamps are public evidence | Dec 2026 |
-| Claude Code | Writes code from the spec; explains, checks comments, quizzes | Speed, with the study loop keeping you the expert | Dec 2026 |
-| VS Code | Editor, with Claude Code in its terminal | Code and conversation side by side | Dec 2026 |
-| *planned:* uv | Virtual env and pinned dependencies | Fast; one lock file for exact reproducibility | Dec (scaffold) |
-| *planned:* pytest, ruff | Tests and linting | Standard; CI runs both on every push | Dec (scaffold) |
-| *planned:* entsoe-py, pandas, pyarrow, duckdb | Fetching, Parquet snapshots, as-of SQL queries | DuckDB reads Parquet directly and supports `QUALIFY` | Jan |
-| *planned:* holidays | German public-holiday flag | Small, reliable | Jan |
-| *planned:* scikit-learn | OLS, HistGradientBoosting, LassoLarsIC (LEAR) | Matches Mukherjee & Panda's setup | Feb |
-| *planned:* scipy | Battery LP (`linprog`, HiGHS) and MILP fallback (`milp`) | Free, fast, deterministic | Feb |
-| *planned:* PyTorch (CPU) | Decision-focused models; needed by foundation models | Autograd handles anchoring/clipping gradients | Feb |
-| *planned:* Chronos-2, TimesFM 2.5 | Zero-shot foundation models | H4; pinned versions and revisions | Feb |
-| *planned:* sktime | Wrap one model for EnergyBench | EnergyBench expects an sktime forecaster | Mar |
-| *planned:* jinja2 + Chart.js | Static website | No server to crash; fast on phones | Mar |
-| *planned:* neuralforecast | NHITS | Standard implementation | Apr |
-| *planned:* Docker | One reproducible image | Reviewers can rerun everything | Jul |
+| Python | 3.12 | Language for everything | Mature data/ML ecosystem; runs on Windows and Ubuntu |
+| uv | 0.13.13 | Virtual env and exact dependency pinning (`uv.lock`) | Fast; one lock file makes every run reproducible |
+| Git + GitHub | — | Version control; the commit history of `forecasts/` is the public proof of sealing | Push times are recorded by GitHub |
+| GitHub Actions | — | Runs collect / forecast / score / tests on a schedule | Free for public repos; no server to maintain |
+| GitHub Pages | — | Hosts the static website | Free, fast, nothing to crash |
+| Claude Code | 2.1.341 | Builds, tests and commits the code; explains it on request | Speed; you decided to let it build everything |
+| requests | 2.34.2 | Calls the ENTSO-E REST API | Simple, reliable HTTP |
+| pandas | 3.1.2 | Tables and time series | Standard; note pandas 3 semantics (copy-on-write) |
+| numpy | 2.5.5 | Arrays and maths | Standard |
+| pyarrow | 26.0.1 | Writes/reads Parquet snapshot files | Fast columnar files, small on disk |
+| duckdb | 2.0.1 | The as-of SQL query over all snapshots | Reads Parquet directly; supports `QUALIFY` |
+| scipy | 1.18.1 | Battery LP (`linprog`, HiGHS) and MILP (`milp`); Spearman/Pearson/Kendall | Free, fast, deterministic solver |
+| scikit-learn | 1.7.2 | OLS, HistGradientBoosting, LassoLarsIC (LEAR) | Standard implementations; 1.7.2 because Windows Smart App Control blocks 1.10.0 DLLs on this laptop |
+| holidays | 0.111 | German public-holiday flag (fundamentals model) | Small, maintained |
+| pyyaml | 6.0.5 | Reads `configs/*.yaml` | Standard |
+| python-dotenv | 1.2.4 | Loads `.env` locally (token, data folder) | Keeps secrets out of code |
+| jinja2 | 3.1.6 | Renders the website's HTML pages | Simple templates |
+| Chart.js | 4.4.1 (CDN) | Draws the charts in the browser | Small, no build step |
+| pytest | 9.2.0 | Tests (`python -m pytest`) | Standard |
+| ruff | 0.17.7 | Linting | Fast; CI runs it on every push |
+| *planned:* PyTorch (CPU), Chronos-2, TimesFM 2.5 | — | Foundation models (H4) and decision-focused models (H3) | Next build phases |
+| *planned:* neuralforecast | — | NHITS | Later phase |
+
+**Why our own ENTSO-E parser instead of entsoe-py.** The XML rules that matter for leakage and
+clock changes (curve type A03 compression, resolution per period, several time series per
+document, "no data" acknowledgements) are ~100 lines and fully tested in `tests/test_data.py`, so
+nothing hidden can change between package versions.
 
 ---
 
-## 9. How we build: the six-step loop
+## 9. How we build
 
-One module = one branch = one pull request. Nothing reaches `main` until your own comments are in
-the code and you have passed the quiz.
+**Decided 17 Dec 2026:** Claude Code builds, tests and commits the whole project; you push and do
+the few things only you can do (secrets, OSF, submissions). The original six-step study loop
+(`/build-module` → study → `/check-comments` → `/quiz`) is still available in `.claude/skills/` if
+you want to learn a module properly before interviews, but it is no longer required to merge.
 
-| # | Step | Who leads | What you type / do |
-|---|---|---|---|
-| 1 | **Plan** | Claude Code | Start `claude` (opens in plan mode) → `/build-module <name>` → read the plan, ask questions, approve |
-| 2 | **Build** | Claude Code | It makes branch `module/<name>`, code, tests, study note `notes/modules/<name>.md`, updates this guidebook |
-| 3 | **Study** | You | Read the note, then the code top to bottom. Run it on one real day, print each step. Add `# KG:` comments above every function and non-obvious block. Stuck? `/explain <function>` |
-| 4 | **Check** | Claude Code | `/check-comments <file>` → each comment marked correct / vague / wrong / missing. It never rewrites them; you fix them |
-| 5 | **Prove** | You | `/quiz <name>` → 5 questions, one at a time. Two misses → back to step 3. Pass → it sets one small change for you to code yourself |
-| 6 | **Merge** | You | Push the branch, open a PR (template asks for quiz score + your change), wait for green CI, merge. Add 3–5 lines to `notes/log.md` |
+How a change gets made:
+1. Claude Code works on a branch (`build/...`), writes code + tests + a study note, and runs
+   `ruff` and `pytest` until both pass.
+2. It merges into `main` locally and updates this guidebook in the same commit.
+3. You run `git push`. GitHub runs the tests again on Ubuntu.
 
-**Rules of thumb**
-- Keep modules under ~300 added lines; ask Claude Code to split bigger ones.
-- For maths-heavy modules (battery LP, SPO+, statistics) work the equations on paper first.
-- Commit before anything risky. `/rewind` (or Esc twice) undoes Claude Code's edits in a session;
-  git is the real safety net.
-- `/clear` between modules. `claude -c` continues the last session; `claude -r` picks an older one.
-- Check `/usage` weekly so a deadline week doesn't stall on limits.
-- The settings block Claude Code from reading `.env`, editing `forecasts/` or `prereg/`, and
-  running `git push`.
+**To learn a module later:** open its study note in `notes/modules/`, then ask Claude Code
+"explain <function>" or run `/quiz <module>`.
 
 ---
 
 ## 10. Module register
 
-*Claude Code adds/updates a row when it builds a module; you fill in the quiz score after step 5.*
-
-Status values: ⬜ not started · 🔨 built – awaiting study · 📖 studying · ✅ merged
-
-| Module | Month | Files | Study note | Status | Quiz | Your change |
-|---|---|---|---|---|---|---|
-| scaffold | Dec | pyproject.toml, tests.yml, kg_check.py, pre-push, fetch-one-day script | — | ⬜ | — | — |
-| entsoe-client | Jan | src/ainv/data/entsoe_client.py | — | ⬜ | — | — |
-| snapshot-asof | Jan | data/snapshot.py, data/asof.py | — | ⬜ | — | — |
-| calendar-checks | Jan | data/calendar.py, data/checks.py | — | ⬜ | — | — |
-| naive | Jan | models/naive.py | — | ⬜ | — | — |
-| battery-lp | Feb | battery/lp.py, simulate.py, oracle.py | — | ⬜ | — | — |
-| stat-models | Feb | models/ols.py, histgb.py, lear.py, ensemble.py, projection.py | — | ⬜ | — | — |
-| fundamentals | Feb | features/build.py, models/histgb (fund.) | — | ⬜ | — | — |
-| foundation-models | Feb | models/chronos2.py, timesfm25.py | — | ⬜ | — | — |
-| score-job | Mar | pipeline/score_job.py, eval/accuracy.py, value.py | — | ⬜ | — | — |
-| site-v1 | Mar | site/build.py, templates | — | ⬜ | — | — |
-| spo-plus | Apr | models/dfl_spo.py | — | ⬜ | — | — |
-| dfl-train | Apr | DFL-V3/V4 training | — | ⬜ | — | — |
-| nhits | Apr | models/nhits.py | — | ⬜ | — | — |
-| shape-metrics | Apr | eval/shape.py, rank-flip + replay pages | — | ⬜ | — | — |
-| stats | Jun | eval/dm.py, bootstrap.py, ranking.py | — | ⬜ | — | — |
-| docker-reproduce | Jul | Dockerfile, reproduce script | — | ⬜ | — | — |
+| Module | Files | Study note | Status |
+|---|---|---|---|
+| Data pipeline | `data/entsoe_client.py`, `snapshot.py`, `asof.py`, `calendar.py`, `checks.py`, `pipeline/collect.py` | `notes/modules/data-pipeline.md` | ✅ built, 13 tests |
+| Automatic collection | `.github/workflows/collect.yml` | `notes/modules/automation.md` | ✅ built (starts after §4) |
+| Battery | `battery/lp.py`, `battery/simulate.py` | `notes/modules/battery.md` | ✅ built, 7 tests |
+| Wave-1 models | `features/history.py`, `models/base.py`, `naive.py`, `ols.py`, `histgb.py`, `lear.py`, `projection.py`, `registry.py` | `notes/modules/models.md` | ✅ built, 5 tests |
+| Metrics + leaderboard | `eval/metrics.py`, `eval/aggregate.py` | `notes/modules/models.md` | ✅ built |
+| Daily seal + score | `pipeline/daily.py`, `forecast.yml`, `score.yml` | `notes/modules/automation.md` | ✅ built, 6 tests |
+| Retrospective backtest | `pipeline/backtest.py` | `notes/modules/automation.md` | ✅ built |
+| Website | `site/build.py`, `templates/`, `static/` | `notes/modules/website.md` | ✅ built |
+| Foundation models | `models/chronos2.py`, `timesfm25.py` | — | ⬜ next |
+| Statistics | `eval/dm.py`, `bootstrap.py`, `ranking.py` | — | ⬜ next |
+| Decision-focused (SPO+), NHITS | `models/dfl_spo.py`, `nhits.py` | — | ⬜ later |
 
 ---
 
@@ -469,6 +431,16 @@ Status values: ⬜ not started · 🔨 built – awaiting study · 📖 studying
 ## 12. Change log
 
 *One dated line per change: what and why. Newest first.*
+
+- **2026-12-17** — **Change of plan (your decision): Claude Code builds and commits the whole
+  project; data collects automatically; no emails to anyone.** Built and committed: data pipeline
+  (own ENTSO-E parser, Parquet snapshots, DuckDB as-of reads, 96-slot calendar, quality checks),
+  collector with one-off backfill, battery LP + MILP fallback, wave-1 models (naive ×2, OLS, HistGB,
+  LEAR, EW3, HistGB-fundamentals), metrics and leaderboard, daily seal/score jobs, retrospective
+  backtest, static website, and workflows `collect`, `forecast`, `score`, `tests`. SDAC limits set
+  to −600/+4000 €/MWh; EUR/INR rate provisional (98.5785, ECB 16 Dec 2026). scikit-learn pinned to
+  1.7.2 because Windows Smart App Control blocks 1.10.0. Days sealed before 1 Mar 2027 are labelled
+  *pilot*. Real-data check: 25 Oct 2026 (autumn clock change) returned 100 quarter-hours in all series.
 
 - **2026-12-10** — ENTSO-E API-access email sent. Installed uv 0.13.13 (Python envs), GitHub CLI
   2.106.1 (repos/PRs from the terminal) and Claude Code CLI 2.1.341. Next: `gh auth login`.

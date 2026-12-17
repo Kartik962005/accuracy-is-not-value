@@ -43,8 +43,8 @@ jobs:
           pip install uv==0.13.13
           uv sync --frozen
 
-      - name: One-off backfill (only if never done)
-        run: uv run python -m ainv.pipeline.collect ensure-backfill
+      - name: History backfill (resumable; does nothing once complete)
+        run: uv run python -m ainv.pipeline.collect ensure-backfill --budget-minutes 20
 
       - name: Collect live snapshots
         run: uv run python -m ainv.pipeline.collect live

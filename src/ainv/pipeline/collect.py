@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time as _time
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -81,10 +82,29 @@ def _month_chunks(start: date, end: date):
         cur = last + timedelta(days=1)
 
 
-def backfill(ddir: Path, start: date, end: date, zone: str = ZONE) -> int:
-    """Download [start, end] delivery days in monthly chunks as ``historical_latest``."""
+PROGRESS_FILE = "logs/backfill_progress.json"
+
+
+def backfill(ddir: Path, start: date, end: date, zone: str = ZONE,
+             budget_s: float | None = None) -> tuple[int, bool]:
+    """Download [start, end] delivery days in monthly chunks as ``historical_latest``.
+
+    Finished chunks are recorded in ``logs/backfill_progress.json`` and skipped next time, so a
+    slow API can be worked through over several runs. With ``budget_s`` no new chunk is started
+    once that many seconds have passed. Returns (files written, all chunks finished).
+    """
+    progress_path = ddir / PROGRESS_FILE
+    progress_path.parent.mkdir(parents=True, exist_ok=True)
+    done = set(json.loads(progress_path.read_text())) if progress_path.exists() else set()
+    t0 = _time.monotonic()
     total = 0
     for a, b in _month_chunks(start, end):
+        key = f"{a}..{b}"
+        if key in done:
+            continue
+        if budget_s is not None and _time.monotonic() - t0 > budget_s:
+            print(f"[backfill] time budget used; resuming from {a} next run")
+            return total, False
         s, _ = delivery_bounds(a)
         _, e = delivery_bounds(b)
         for group in GROUPS:
@@ -93,19 +113,23 @@ def backfill(ddir: Path, start: date, end: date, zone: str = ZONE) -> int:
             written = write_snapshots(df, ddir, fetched_at, vintage="historical_latest")
             total += _record(written, ddir, fetched_at)
             print(f"[backfill] {a}..{b} {group}: {len(df)} rows, {len(written)} file(s)")
-    return total
+        done.add(key)
+        progress_path.write_text(json.dumps(sorted(done), indent=2))
+    return total, True
 
 
-def ensure_backfill(ddir: Path, zone: str = ZONE) -> bool:
-    """Run the full backfill once; returns True if it ran."""
+def ensure_backfill(ddir: Path, zone: str = ZONE, budget_s: float | None = None) -> bool:
+    """Run (or continue) the history backfill until it has completed once; True if it ran."""
     marker = ddir / BACKFILL_MARKER
     if marker.exists():
         print("[backfill] already done")
         return False
     end = _now().tz_convert(BERLIN).date()
-    n = backfill(ddir, QUARTER_HOUR_START, end, zone)
-    marker.write_text(json.dumps({"start": QUARTER_HOUR_START.isoformat(), "end": end.isoformat(),
-                                  "files": n, "completed_at_utc": _now().isoformat()}, indent=2))
+    n, finished = backfill(ddir, QUARTER_HOUR_START, end, zone, budget_s)
+    if finished:
+        marker.write_text(json.dumps({"start": QUARTER_HOUR_START.isoformat(),
+                                      "end": end.isoformat(), "files_last_run": n,
+                                      "completed_at_utc": _now().isoformat()}, indent=2))
     return True
 
 
@@ -129,7 +153,9 @@ def main(argv: list[str] | None = None) -> int:
     b = sub.add_parser("backfill")
     b.add_argument("--start", type=date.fromisoformat, required=True)
     b.add_argument("--end", type=date.fromisoformat, default=None)
-    sub.add_parser("ensure-backfill")
+    eb = sub.add_parser("ensure-backfill")
+    eb.add_argument("--budget-minutes", type=float, default=None,
+                    help="stop starting new months after this many minutes (resume next run)")
     args = p.parse_args(argv)
     if args.cmd == "heartbeat":
         from ainv.config import REPO_ROOT
@@ -141,9 +167,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "live":
         collect_live(ddir)
     elif args.cmd == "backfill":
-        backfill(ddir, args.start, args.end or _now().tz_convert(BERLIN).date())
+        backfill(ddir, args.start, args.end or _now().tz_convert(BERLIN).date())[0]
     else:
-        ensure_backfill(ddir)
+        budget = args.budget_minutes * 60 if args.budget_minutes else None
+        ensure_backfill(ddir, budget_s=budget)
     return 0
 
 
