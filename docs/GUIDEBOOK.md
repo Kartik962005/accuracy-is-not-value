@@ -118,7 +118,7 @@ never published either.
 | Website (GitHub Pages): tomorrow, leaderboards, rank flip, replay, methods, about | ✅ built — goes live once §4 is done |
 | Retrospective backtest (Jan–Dec 2026) | 🔨 running on real data |
 | Foundation models (Chronos-2, TimesFM 2.5) | ⬜ next build phase |
-| Statistics: Diebold–Mariano, block bootstrap, τ intervals, H2 test | ⬜ next build phase |
+| Statistics: Diebold–Mariano (HAC), block bootstrap, τ interval (H1), within-day test (H2), Holm | ✅ built + tested |
 | Decision-focused models (anchored SPO+ V3/V4), NHITS | ⬜ later build phase |
 | Preregistration #1 on OSF | ⬜ you, before 25 Feb 2027 (needs your OSF account) |
 | Your one-time GitHub setup (§4) | ⬜ **to do (you)** |
@@ -379,7 +379,7 @@ How a change gets made:
 | Retrospective backtest | `pipeline/backtest.py` | `notes/modules/automation.md` | ✅ built |
 | Website | `site/build.py`, `templates/`, `static/` | `notes/modules/website.md` | ✅ built |
 | Foundation models | `models/chronos2.py`, `timesfm25.py` | — | ⬜ next |
-| Statistics | `eval/dm.py`, `bootstrap.py`, `ranking.py` | — | ⬜ next |
+| Statistics (H1, H2, DM, bootstrap, Holm) | `eval/stats.py` | `notes/modules/statistics.md` | ✅ built, 6 tests |
 | Decision-focused (SPO+), NHITS | `models/dfl_spo.py`, `nhits.py` | — | ⬜ later |
 
 ---
@@ -431,6 +431,10 @@ How a change gets made:
 ## 12. Change log
 
 *One dated line per change: what and why. Newest first.*
+
+- **2026-12-17** — Statistics module: Diebold–Mariano with Newey–West variance (7 lags), circular
+  7-day block bootstrap (4,000 draws), H1 τ test with interval, H2 within-day correlation test,
+  Holm correction. Backfill made resumable (≤20 min per CI run) because ENTSO-E answered slowly.
 
 - **2026-12-17** — **Change of plan (your decision): Claude Code builds and commits the whole
   project; data collects automatically; no emails to anyone.** Built and committed: data pipeline
