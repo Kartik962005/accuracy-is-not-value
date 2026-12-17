@@ -116,12 +116,27 @@ never published either.
 | Wave-1 models: naive D−1, naive week, OLS, HistGB, LEAR, EW3, HistGB-fundamentals | ✅ built + tested |
 | Daily seal job (`forecast.yml`) and score job (`score.yml`) | ✅ built + tested end-to-end |
 | Website (GitHub Pages): tomorrow, leaderboards, rank flip, replay, methods, about | ✅ built — goes live once §4 is done |
-| Retrospective backtest (Jan–Dec 2026) | 🔨 running on real data |
+| Retrospective backtest (1 Jan – 16 Dec 2026, 350 days) | ✅ done on real data — results below |
 | Foundation models (Chronos-2, TimesFM 2.5) | ⬜ next build phase |
 | Statistics: Diebold–Mariano (HAC), block bootstrap, τ interval (H1), within-day test (H2), Holm | ✅ built + tested |
 | Decision-focused models (anchored SPO+ V3/V4), NHITS | ⬜ later build phase |
 | Preregistration #1 on OSF | ⬜ you, before 25 Feb 2027 (needs your OSF account) |
 | Your one-time GitHub setup (§4) | ⬜ **to do (you)** |
+
+**Results so far (retrospective, exploratory — not preregistered evidence).** 350 past days,
+inputs from the historical data vintage. Full numbers: `scores/retrospective/daily.csv`.
+
+| Window | Kendall's τ (MAE rank vs regret rank) | H1 rule (τ < 0.6) | H2: \|corr(regret, Pearson)\| − \|corr(regret, MAE)\| |
+|---|---|---|---|
+| Validation, Jan–Jun 2026 (181 days) | 0.905 [0.62, 0.91] | not met | +0.20 [+0.14, +0.26] → shape wins |
+| Retro test, Jul–Dec 2026 (169 days) | 0.619 [0.33, 0.81] | not met (borderline) | +0.16 [+0.10, +0.21] → shape wins |
+
+- **Rank flips seen:** LEAR is more accurate than EW3 but earns less in both windows (DM test on
+  regret, Jul–Dec: p = 0.02). In Jul–Dec, naive-week is the *least* accurate model but ranks 4th
+  on value.
+- **Best model on both:** HistGB-fundamentals (captures 94–96% of the oracle profit).
+- **Implication for preregistration #1:** lock **Pearson** (or Spearman) as H2's shape metric — it
+  was chosen on the validation window, which is what that window is for.
 
 **Open items that need a real value before preregistration** (marked *provisional* in configs):
 
@@ -431,6 +446,13 @@ How a change gets made:
 ## 12. Change log
 
 *One dated line per change: what and why. Newest first.*
+
+- **2026-12-17** — Backfill complete (443 days, 1 Oct 2025 – 17 Dec 2026, all five series; only issue:
+  wind/solar on 26 Oct 2025 lack the repeated hour). Full retrospective backtest run (350 days, no
+  model errors); results added to §3. Real-data dry run of the morning job sealed 18 Dec with 6
+  models (fundamentals skipped: tomorrow's forecasts not yet published at 04:20 UTC). Fixed:
+  Windows line endings in seal files; large ENTSO-E wind/solar requests now split into weeks.
+  Website checked in the browser; rank-axis ticks and colours tidied.
 
 - **2026-12-17** — Statistics module: Diebold–Mariano with Newey–West variance (7 lags), circular
   7-day block bootstrap (4,000 draws), H1 τ test with interval, H2 within-day correlation test,

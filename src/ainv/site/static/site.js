@@ -1,6 +1,6 @@
 // Charts for the static site. Reads only our own JSON (forecasts, schedules, aggregate scores).
-const PALETTE = ['#1f6f5c', '#c2571a', '#3b5bdb', '#a61e4d', '#5f3dc4', '#2b8a3e', '#e8590c',
-                 '#0c8599', '#862e9c', '#495057', '#d6336c', '#74b816', '#1971c2'];
+const PALETTE = ['#1f6f5c', '#c2571a', '#3b5bdb', '#a61e4d', '#7048e8', '#2f9e44', '#f59f00',
+                 '#0c8599', '#862e9c', '#868e96', '#d6336c', '#74b816', '#1971c2'];
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
 async function loadJSON(url) {
@@ -39,7 +39,8 @@ function rankFlip(id, board) {
   opt.scales.x = { type: 'linear', min: -0.1, max: 1.1, grid: { display: false },
     ticks: { color: css('--muted'), stepSize: 1, callback: v => v === 0 ? 'Accuracy (MAE)' : v === 1 ? 'Value (regret)' : '' } };
   opt.scales.y.reverse = true; opt.scales.y.min = 0.5; opt.scales.y.max = n + 0.5;
-  opt.scales.y.ticks.stepSize = 1;
+  opt.scales.y.ticks.stepSize = 0.5;
+  opt.scales.y.ticks.callback = v => Number.isInteger(v) ? v : '';
   new Chart(document.getElementById(id), { type: 'scatter', data: { datasets }, options: opt });
 }
 
