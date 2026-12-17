@@ -147,7 +147,7 @@ def backfill(ddir: Path, start: date, end: date, zone: str = ZONE,
                 total += _record(written, ddir, fetched_at)
                 print(f"[backfill] {ca}..{cb} {group}: {len(df)} rows, {len(written)} file(s)")
         done.add(key)
-        progress_path.write_text(json.dumps(sorted(done), indent=2))
+        progress_path.write_text(json.dumps(sorted(done), indent=2), newline="\n")
     return total, True
 
 
@@ -162,7 +162,8 @@ def ensure_backfill(ddir: Path, zone: str = ZONE, budget_s: float | None = None)
     if finished:
         marker.write_text(json.dumps({"start": QUARTER_HOUR_START.isoformat(),
                                       "end": end.isoformat(), "files_last_run": n,
-                                      "completed_at_utc": _now().isoformat()}, indent=2))
+                                      "completed_at_utc": _now().isoformat()}, indent=2),
+                          newline="\n")
     return True
 
 
@@ -175,7 +176,8 @@ def heartbeat(repo_root: Path) -> None:
     path = repo_root / "status" / "heartbeat.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     today = _now().tz_convert(BERLIN).date().isoformat()
-    path.write_text(json.dumps({"collector_ran_on": today}, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps({"collector_ran_on": today}, indent=2) + "\n",
+                    encoding="utf-8", newline="\n")
 
 
 def main(argv: list[str] | None = None) -> int:

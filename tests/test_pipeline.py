@@ -61,6 +61,8 @@ def test_seal_writes_files_with_matching_hash(run):
     assert len(fc) == 96 and {"naive_d1", "ew3", "lear", "histgb_fund"} <= set(fc.columns)
     sha_line = csv.with_suffix(".sha256").read_text().splitlines()[0]
     assert sha_line.split()[0] == hashlib.sha256(csv.read_bytes()).hexdigest()
+    for p in paths:
+        assert b"\r" not in p.read_bytes(), f"{p.name} has Windows line endings"
     meta = json.loads(csv.with_suffix(".json").read_text())
     assert meta["phase"] == "pilot" and meta["cutoff_utc"] <= "2026-03-27T10:00:00Z"
 

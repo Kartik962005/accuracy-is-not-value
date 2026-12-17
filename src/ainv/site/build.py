@@ -93,15 +93,17 @@ def build(root: Path = REPO_ROOT, out: Path | None = None) -> Path:
         "schedules": _schedules(root),
     }
     for name, obj in data.items():
-        (out / "data" / f"{name}.json").write_text(json.dumps(obj, default=str), encoding="utf-8")
+        (out / "data" / f"{name}.json").write_text(json.dumps(obj, default=str),
+                                                   encoding="utf-8", newline="\n")
     env = Environment(loader=FileSystemLoader(HERE / "templates"),
                       autoescape=select_autoescape(["html"]))
     ctx = {k: v for k, v in data.items() if k != "schedules"}
     ctx["today"] = date.today().isoformat()
     for page in PAGES:
-        (out / page).write_text(env.get_template(page).render(**ctx), encoding="utf-8")
+        html = env.get_template(page).render(**ctx)
+        (out / page).write_text(html, encoding="utf-8", newline="\n")
     shutil.copytree(HERE / "static", out / "static", dirs_exist_ok=True)
-    (out / ".nojekyll").write_text("", encoding="utf-8")
+    (out / ".nojekyll").write_text("", encoding="utf-8", newline="\n")
     return out
 
 

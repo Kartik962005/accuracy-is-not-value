@@ -90,10 +90,11 @@ def seal(root: Path, target: date, forecasts: dict[str, np.ndarray], meta: dict)
         table[name] = vals
     table.to_csv(csv_path, index=False, lineterminator="\n", float_format="%.2f")
     json_path = csv_path.with_suffix(".json")
-    json_path.write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    json_path.write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8",
+                         newline="\n")
     sha_path = csv_path.with_suffix(".sha256")
     sha_path.write_text(f"{_sha(csv_path)}  {csv_path.name}\n{_sha(json_path)}  {json_path.name}\n",
-                        encoding="utf-8")
+                        encoding="utf-8", newline="\n")
 
     params = BatteryParams.from_config("primary")
     rows = []
