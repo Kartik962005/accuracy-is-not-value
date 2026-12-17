@@ -1,0 +1,22 @@
+# Bidding zones. DE_LU is primary; NL and FR are optional extras (secondary results only).
+primary: DE_LU
+zones:
+  DE_LU:
+    eic: "10Y1001A1001A82H"
+    local_tz: "Europe/Berlin"
+    enabled: true
+  NL:
+    eic: "10YNL----------L"
+    local_tz: "Europe/Amsterdam"
+    enabled: false
+  FR:
+    eic: "10YFR-RTE------C"
+    local_tz: "Europe/Paris"
+    enabled: false
+
+# Gate timing (Europe/Brussels)
+timing:
+  gate_tz: "Europe/Brussels"
+  data_cutoff: "11:00"   # only rows fetched before this on day D may be used for D+1
+  gate_close: "12:00"    # SDAC auction gate for D+1
+  quarter_hour_start: "2025-10-01"   # first delivery day with PT15M prices

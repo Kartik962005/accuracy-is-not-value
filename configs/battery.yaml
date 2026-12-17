@@ -1,0 +1,32 @@
+# Battery parameters. The "primary" block is LOCKED in preregistration #1 (by 25 Feb 2027).
+# Copied from Mukherjee & Panda (2026) so H3 is a clean replication.
+delta_hours: 0.25
+
+primary:
+  power_mw: 1.0
+  energy_mwh: 4.0            # 4-hour battery
+  round_trip_efficiency: 0.85   # eta_c = eta_d = sqrt(0.85) ~ 0.922
+  soc_start_mwh: 0.0
+  soc_end_mwh: 0.0
+  cycle_cap: null
+
+secondary:
+  power_mw: 1.0
+  energy_mwh: 2.0            # 2-hour battery (robustness check)
+  round_trip_efficiency: 0.85
+  soc_start_mwh: 0.0
+  soc_end_mwh: 0.0
+  cycle_cap: null
+
+costs:
+  # Mukherjee & Panda: Rs 1,062.5 per MWh cycled (wear), Rs 20/MWh per side (fee).
+  # TODO before prereg #1: convert to EUR at the ECB reference rate on the prereg date.
+  wear_inr_per_mwh_cycled: 1062.5
+  fee_inr_per_mwh_per_side: 20.0
+  eur_per_inr: null          # fill in: ECB reference rate on prereg date, and note the date
+  ecb_rate_date: null
+  wear_split: {buy: 0.5, sell: 0.5}
+
+solver:
+  lp_method: "highs"
+  milp_fallback: true        # re-solve as MILP if LP charges and discharges in the same QH

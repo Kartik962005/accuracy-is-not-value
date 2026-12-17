@@ -1,0 +1,9 @@
+# SDAC harmonised price limits used for projection (clipping) and quality checks.
+# TODO: look these up once from an official source (SDAC / NEMO Committee / EPEX SPOT),
+# fill them in with the source URL and the date you checked, and lock them in prereg #1.
+# Do NOT guess: the limits have changed before and can change again.
+sdac_price_limits_eur_mwh:
+  floor: null
+  cap: null
+  source_url: null
+  checked_on: null

@@ -1,0 +1,13 @@
+# Keep Unix (LF) line endings in the repo on every OS.
+# Shell scripts such as tools/hooks/pre-push and the GitHub Actions on Ubuntu break with CRLF,
+# and sealed forecast hashes must not change because of line-ending conversion.
+* text=auto eol=lf
+
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.parquet binary
+*.pdf binary
+*.png binary
+*.jpg binary
