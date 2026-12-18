@@ -145,7 +145,7 @@ inputs from the historical data vintage. Full numbers: `scores/retrospective/dai
 |---|---|---|
 | EUR/INR rate for battery costs | `configs/battery.yaml` | provisional: ECB 16 Dec 2026 = 98.5785; re-set on the prereg date |
 | Mukherjee & Panda exact hyperparameters (OLS, HistGB, LEAR, DFL) | `src/ainv/models/*.py` | provisional defaults; you chose not to email for the replication package |
-| DFL λ and learning rate | `configs/dfl.yaml` | chosen on validation (Jan–Jun 2026) by `tune_dfl`; lock in preregistration #2 |
+| DFL λ and learning rate | `configs/dfl.yaml` | ✅ chosen on validation (Jan–Jun 2026): λ = 0.1, lr = 1e-3 for both V3 and V4 (grid in `scores/retrospective/dfl_tuning.csv`); lock in preregistration #2 |
 | NHITS settings (pooling 8/4/1, 800 steps) | `src/ainv/models/nhits.py` | provisional defaults; written in PyTorch instead of neuralforecast (documented deviation) |
 | SDAC price limits | `configs/market.yaml` | ✅ −600 / +4000 €/MWh (checked 17 Dec 2026, ACER 02/2026) |
 

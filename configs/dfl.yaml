@@ -1,0 +1,10 @@
+_note: 'Chosen on validation 2026-01-01..2026-06-30 only (seed 0, 28-day refits, 2026-12-18).
+  Lock in preregistration #2.'
+dfl_v3:
+  lambda: 0.1
+  lr: 0.001
+  validation_mean_regret_eur: 59.24
+dfl_v4:
+  lambda: 0.1
+  lr: 0.001
+  validation_mean_regret_eur: 58.37
