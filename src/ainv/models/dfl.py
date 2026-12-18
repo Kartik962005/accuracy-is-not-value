@@ -52,7 +52,7 @@ def spo_plus(p_hat: np.ndarray, p: np.ndarray, c_star: np.ndarray, d_star: np.nd
 
 
 class SPOPlusFunction(torch.autograd.Function):
-    """Batch SPO+ as an autograd function: forward returns the mean loss, backward the subgradient."""
+    """Batch SPO+ for autograd: forward gives the mean loss, backward the subgradient."""
 
     @staticmethod
     def forward(ctx, p_hat, p, c_star, d_star, oracle_profit, params):  # noqa: D102
@@ -204,8 +204,8 @@ class DFLModel(Forecaster):
             loss.backward()
             opt.step()
             if step % 50 == 0 or step == s.steps - 1:
-                self.log.append({"seed": seed, "step": step, "spo": float(spo),
-                                 "mse_term": float(mse)})
+                self.log.append({"seed": seed, "step": step, "spo": float(spo.detach()),
+                                 "mse_term": float(mse.detach())})
         return net
 
     def fit(self, hist: History, train_end: date) -> None:

@@ -3,6 +3,17 @@
 <section>
   <h2>{{ title }} <small class="tag">{{ sec.days }} days</small></h2>
   <p class="meta">{{ note }} {% if sec.tau is not none %}Kendall's τ (MAE rank vs regret rank) = <b>{{ sec.tau }}</b>.{% endif %}</p>
+  {% set h = sec.hypotheses %}
+  {% if h %}
+  <ul class="hyp">
+    {% if h.h1 %}<li><b>H1</b> accuracy ≠ value: τ = {{ h.h1.tau }} [{{ h.h1.lower }}, {{ h.h1.upper }}] over {{ h.h1.models }} models
+      → {{ 'supported' if h.h1.supported else 'not supported' }} (rule: τ &lt; 0.6 and upper bound &lt; 1)</li>{% endif %}
+    {% if h.h2 %}<li><b>H2</b> shape beats level: |corr(regret, {{ h.h2.shape }})| − |corr(regret, MAE)| = {{ h.h2.diff }}
+      [{{ h.h2.lower }}, {{ h.h2.upper }}] → {{ 'supported' if h.h2.supported else 'not supported' }}</li>{% endif %}
+    {% if h.h3 %}<li><b>H3</b> replication: DFL-V4 − EW3 regret = {{ h.h3.diff }} € /day [{{ h.h3.lower }}, {{ h.h3.upper }}],
+      margin −m = {{ h.h3.margin }} → {{ 'supported (DFL not meaningfully better)' if h.h3.supported else 'not supported' }}</li>{% endif %}
+  </ul>
+  {% endif %}
   {% if sec.board %}
   <div class="table-wrap"><table>
     <thead><tr><th>Model</th><th>Accuracy rank</th><th>MAE €/MWh</th><th>rMAE</th>

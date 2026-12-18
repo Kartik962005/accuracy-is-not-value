@@ -38,3 +38,4 @@ footer { max-width: 1100px; margin: 2rem auto; padding: 1rem 1.5rem; color: var(
   font-size: .85rem; border-top: 1px solid var(--line); }
 a { color: var(--accent); }
 select { font: inherit; padding: .2rem .4rem; margin-bottom: 1rem; }
+.hyp { margin: .4rem 0 1rem; padding-left: 1.2rem; font-size: .92rem; } .hyp li { margin: .2rem 0; }
