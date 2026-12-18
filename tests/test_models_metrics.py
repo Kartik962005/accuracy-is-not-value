@@ -12,7 +12,7 @@ from ainv.eval.metrics import day_metrics, hit_rate, mae, rmse, spearman, spread
 from ainv.features.history import FUNDAMENTALS, History
 from ainv.models.base import refit_anchor
 from ainv.models.projection import anchor, project
-from ainv.models.registry import Ensemble
+from ainv.models.registry import STATISTICAL, Ensemble, refit_anchor_28
 
 
 def _synthetic_history(n_days=120, start=date(2026, 1, 1), seed=0) -> History:
@@ -32,6 +32,12 @@ def test_refit_anchor_is_sunday():
     assert refit_anchor(date(2026, 12, 20)) == date(2026, 12, 20)
 
 
+def test_refit_anchor_28_steps_every_four_weeks():
+    a = refit_anchor_28(date(2026, 12, 17))
+    assert a <= date(2026, 12, 17) and (date(2026, 12, 17) - a).days < 28
+    assert refit_anchor_28(a) == a and refit_anchor_28(a + timedelta(days=27)) == a
+
+
 def test_no_future_prices():
     """Price lags never include delivery day D+1 or later."""
     hist = _synthetic_history()
@@ -44,7 +50,7 @@ def test_no_future_prices():
 def test_ensemble_produces_all_models_within_limits():
     hist = _synthetic_history()
     target = date(2026, 4, 20)
-    out = Ensemble().forecast(hist.until(target - timedelta(days=1)), target)
+    out = Ensemble(STATISTICAL).forecast(hist.until(target - timedelta(days=1)), target)
     assert set(out) == {"naive_d1", "naive_week", "ols", "histgb", "lear", "ew3", "histgb_fund"}
     floor, cap = price_limits(target)
     for v in out.values():

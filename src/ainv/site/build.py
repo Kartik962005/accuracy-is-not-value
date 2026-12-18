@@ -20,7 +20,14 @@ import pandas as pd
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from ainv.config import REPO_ROOT, load_config
-from ainv.eval.aggregate import as_records, leaderboard, tau, tau_over_time
+from ainv.eval.aggregate import as_records, common_days, leaderboard, tau, tau_over_time
+from ainv.eval.stats import bootstrap_ci, day_model_matrix, h1_tau, h2_within_day
+from ainv.models.registry import MODEL_ORDER
+
+WAVE1 = MODEL_ORDER[:10]
+H2_SHAPE = "pearson"
+MIN_DAYS_FOR_TESTS = 14
+N_BOOT_SITE = 1000
 
 HERE = Path(__file__).parent
 PAGES = ["index.html", "leaderboard.html", "replay.html", "methods.html", "about.html"]
@@ -55,9 +62,40 @@ def _scores(path: Path) -> pd.DataFrame:
     return pd.read_csv(path) if path.exists() else pd.DataFrame()
 
 
+def _r(x: float) -> float | None:
+    return None if pd.isna(x) else round(float(x), 3)
+
+
+def hypotheses(scores: pd.DataFrame) -> dict:
+    """H1, H2 and H3 summaries with block-bootstrap intervals (needs >= 14 common days)."""
+    out: dict = {}
+    s = common_days(scores, [m for m in WAVE1 if m in set(scores["model"])])
+    models = sorted(s["model"].unique())
+    if s["delivery_day"].nunique() >= MIN_DAYS_FOR_TESTS and len(models) >= 3:
+        h1 = h1_tau(s, models)
+        out["h1"] = {"tau": _r(h1.tau), "lower": _r(h1.lower), "upper": _r(h1.upper),
+                     "days": h1.days, "models": len(models), "supported": h1.supported}
+        h2 = h2_within_day(s, models, shape=H2_SHAPE)
+        out["h2"] = {"shape": H2_SHAPE, "corr_mae": _r(h2.corr_mae),
+                     "corr_shape": _r(h2.corr_shape), "diff": _r(h2.diff),
+                     "lower": _r(h2.lower), "upper": _r(h2.upper), "supported": h2.supported}
+    pair = common_days(scores[scores["on_time"].astype(bool)], ["dfl_v4", "ew3"]) \
+        if {"dfl_v4", "ew3"} <= set(scores["model"]) else pd.DataFrame()
+    if not pair.empty and pair["delivery_day"].nunique() >= MIN_DAYS_FOR_TESTS:
+        reg = day_model_matrix(pair, "regret_eur", ["dfl_v4", "ew3"])
+        orc = day_model_matrix(pair, "oracle_eur", ["ew3"])["ew3"]
+        diff = (reg["dfl_v4"] - reg["ew3"]).to_numpy()
+        est, lo, hi = bootstrap_ci(diff, n_boot=N_BOOT_SITE)
+        margin = 0.01 * float(orc.mean())
+        out["h3"] = {"diff": _r(est), "lower": _r(lo), "upper": _r(hi), "margin": _r(-margin),
+                     "days": len(diff), "supported": bool(lo > -margin)}
+    return out
+
+
 def _section(scores: pd.DataFrame) -> dict:
     if scores.empty:
-        return {"days": 0, "board": [], "tau": None, "tau_series": [], "daily_capture": {}}
+        return {"days": 0, "board": [], "tau": None, "tau_series": [], "daily_capture": {},
+                "hypotheses": {}}
     board = leaderboard(scores)
     t = tau(board) if not board.empty else float("nan")
     ts = tau_over_time(scores)
@@ -71,6 +109,7 @@ def _section(scores: pd.DataFrame) -> dict:
                        for r in ts.itertuples()],
         "daily_capture": {d: {m: (None if pd.isna(v) else round(float(v), 4))
                               for m, v in row.items()} for d, row in cap.iterrows()},
+        "hypotheses": hypotheses(scores),
     }
 
 

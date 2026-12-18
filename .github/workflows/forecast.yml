@@ -19,7 +19,7 @@ permissions:
 jobs:
   forecast:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       AINV_DATA_DIR: ${{ github.workspace }}/data
       ENTSOE_API_KEY: ${{ secrets.ENTSOE_API_KEY }}
@@ -34,6 +34,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Cache Python packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ hashFiles('uv.lock') }}
+      - name: Cache foundation-model weights (keyed on the pinned revisions)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ hashFiles('configs/models.yaml') }}
       - name: Install
         run: |
           pip install uv==0.13.13

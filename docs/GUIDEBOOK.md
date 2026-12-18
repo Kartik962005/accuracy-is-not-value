@@ -117,26 +117,50 @@ never published either.
 | Daily seal job (`forecast.yml`) and score job (`score.yml`) | ✅ built + tested end-to-end |
 | Website (GitHub Pages): tomorrow, leaderboards, rank flip, replay, methods, about | ✅ built — goes live once §4 is done |
 | Retrospective backtest (1 Jan – 16 Dec 2026, 350 days) | ✅ done on real data — results below |
-| Foundation models (Chronos-2, TimesFM 2.5) | ⬜ next build phase |
+| Foundation models: Chronos-2, Chronos-2 + covariates, TimesFM 2.5 (pinned weights, CPU) | ✅ built + tested (18 Dec 2026) |
 | Statistics: Diebold–Mariano (HAC), block bootstrap, τ interval (H1), within-day test (H2), Holm | ✅ built + tested |
-| Decision-focused models (anchored SPO+ V3/V4), NHITS | ⬜ later build phase |
+| Decision-focused models (anchored SPO+ DFL-V3/V4), NHITS | ✅ built + tested (18 Dec 2026); λ and learning rate tuned on validation only |
+| Website shows H1/H2/H3 verdicts with intervals | ✅ built (18 Dec 2026) |
 | Preregistration #1 on OSF | ⬜ you, before 25 Feb 2027 (needs your OSF account) |
 | Your one-time GitHub setup (§4) | ⬜ **to do (you)** |
 
-**Results so far (retrospective, exploratory — not preregistered evidence).** 350 past days,
-inputs from the historical data vintage. Full numbers: `scores/retrospective/daily.csv`.
+**Results so far (retrospective, exploratory — not preregistered evidence).** 350 past days
+(1 Jan – 16 Dec 2026), all 13 models, inputs from the historical data vintage. Full numbers:
+`scores/retrospective/daily.csv`. Intervals are 95% block-bootstrap intervals.
 
-| Window | Kendall's τ (MAE rank vs regret rank) | H1 rule (τ < 0.6) | H2: \|corr(regret, Pearson)\| − \|corr(regret, MAE)\| |
-|---|---|---|---|
-| Validation, Jan–Jun 2026 (181 days) | 0.905 [0.62, 0.91] | not met | +0.20 [+0.14, +0.26] → shape wins |
-| Retro test, Jul–Dec 2026 (169 days) | 0.619 [0.33, 0.81] | not met (borderline) | +0.16 [+0.10, +0.21] → shape wins |
+| Test | Validation, Jan–Jun 2026 (181 days) | Retro test, Jul–Dec 2026 (169 days) |
+|---|---|---|
+| **H1** τ, wave-1 models (10) — needs τ < 0.6 | 0.867 [0.73, 0.91] → not met | 0.778 [0.51, 0.82] → not met |
+| τ over all 13 models (descriptive) | 0.846 | 0.590 |
+| **H2** \|corr(regret, Pearson)\| − \|corr(regret, MAE)\| | +0.20 [+0.14, +0.27] → shape wins | +0.16 [+0.11, +0.22] → shape wins |
+| **H3** DFL-V4 − EW3 regret (€/day); holds if all > −m | +17.7 [+10.5, +25.9], m = 4.0 → holds | +5.1 [+0.3, +9.4], m = 4.8 → holds |
+| DM test on regret, DFL-V4 vs EW3 / DFL-V3 vs EW3 | p < 0.001 / p = 0.001 (EW3 better) | p = 0.03 / p = 0.008 (EW3 better) |
+| **H4** foundation models vs HistGB-fundamentals (rank accuracy → value) | Chronos-2+cov 1→1, Chronos-2 3→3, TimesFM 5→5; HGB-fund 2→2 | Chronos-2+cov 1→1, Chronos-2 3→3, TimesFM 4→7; HGB-fund 2→2 |
 
-- **Rank flips seen:** LEAR is more accurate than EW3 but earns less in both windows (DM test on
-  regret, Jul–Dec: p = 0.02). In Jul–Dec, naive-week is the *least* accurate model but ranks 4th
-  on value.
-- **Best model on both:** HistGB-fundamentals (captures 94–96% of the oracle profit).
-- **Implication for preregistration #1:** lock **Pearson** (or Spearman) as H2's shape metric — it
-  was chosen on the validation window, which is what that window is for.
+Leaderboard, Jul–Dec 2026 (accuracy rank → value rank, share of the oracle profit captured):
+
+| Model | Accuracy → value | Capture | | Model | Accuracy → value | Capture |
+|---|---|---|---|---|---|---|
+| Chronos-2 + covariates | 1 → 1 | 94.8% | | LEAR | 5 → 8 | 88.1% |
+| HistGB-fundamentals | 2 → 2 | 94.0% | | naive week | 13 → 9 | 87.1% |
+| Chronos-2 | 3 → 3 | 90.3% | | HistGB | 8 → 10 | 86.9% |
+| EW3 | 6 → 4 | 90.1% | | OLS | 11 → 11 | 85.8% |
+| DFL-V4 | 9 → 5 | 89.1% | | NHITS | 7 → 12 | 85.7% |
+| DFL-V3 | 10 → 6 | 88.7% | | naive D−1 | 12 → 13 | 81.7% |
+| TimesFM 2.5 | 4 → 7 | 88.3% | | | | |
+
+- **Rank flips seen:** DFL-V4 is the 9th most accurate model but 5th on money, and naive-week is
+  last on accuracy but 9th on money: decision-focused training changes *what* a model gets right.
+  TimesFM goes the other way (4th → 7th). LEAR is more accurate than EW3 but earns less.
+- **H3 replicates Mukherjee & Panda:** the decision-focused models beat most single models on value
+  but still earn *less* than the plain EW3 average in both windows.
+- **Best model on both:** Chronos-2 with load/wind/solar forecasts, then HistGB-fundamentals. Both
+  use tomorrow's fundamentals; the historical vintage of those forecasts may include post-gate
+  revisions, and we cannot rule out that 2026 prices were in the foundation models' pre-training
+  data, so only the sealed live days count as evidence.
+- **NHITS is weak** (7th accuracy, 12th value) with its provisional settings.
+- **Implication for preregistration #1:** lock **Pearson** as H2's shape metric (chosen on
+  validation). H1 at τ < 0.6 looks unlikely to be met; report it either way.
 
 **Open items that need a real value before preregistration** (marked *provisional* in configs):
 
@@ -144,6 +168,8 @@ inputs from the historical data vintage. Full numbers: `scores/retrospective/dai
 |---|---|---|
 | EUR/INR rate for battery costs | `configs/battery.yaml` | provisional: ECB 16 Dec 2026 = 98.5785; re-set on the prereg date |
 | Mukherjee & Panda exact hyperparameters (OLS, HistGB, LEAR, DFL) | `src/ainv/models/*.py` | provisional defaults; you chose not to email for the replication package |
+| DFL λ and learning rate | `configs/dfl.yaml` | ✅ chosen on validation (Jan–Jun 2026): λ = 0.1, lr = 1e-3 for both V3 and V4 (grid in `scores/retrospective/dfl_tuning.csv`); lock in preregistration #2 |
+| NHITS settings (pooling 8/4/1, 800 steps) | `src/ainv/models/nhits.py` | provisional defaults; written in PyTorch instead of neuralforecast (documented deviation) |
 | SDAC price limits | `configs/market.yaml` | ✅ −600 / +4000 €/MWh (checked 17 Dec 2026, ACER 02/2026) |
 
 ---
@@ -353,8 +379,11 @@ an expiry and a calendar reminder to renew).
 | Chart.js | 4.4.1 (CDN) | Draws the charts in the browser | Small, no build step |
 | pytest | 9.2.0 | Tests (`python -m pytest`) | Standard |
 | ruff | 0.17.7 | Linting | Fast; CI runs it on every push |
-| *planned:* PyTorch (CPU), Chronos-2, TimesFM 2.5 | — | Foundation models (H4) and decision-focused models (H3) | Next build phases |
-| *planned:* neuralforecast | — | NHITS | Later phase |
+| PyTorch (CPU) | 2.9.1 | Trains NHITS and the DFL models; runs the foundation models | Standard; CPU-only build on GitHub (no GPU needed). 2.9.1 because Smart App Control blocks newer DLLs here |
+| chronos-forecasting | 2.2.2 | Amazon's Chronos-2 foundation model (with covariates support) | Official package; 2.2.2 because 3.x pulls transformers 5, whose `kernels` DLL is blocked here |
+| transformers | 4.57.6 | Used inside Chronos-2 | Pulled in by chronos-forecasting 2.2.2 |
+| timesfm | 3.0.2 | Google's TimesFM 2.5 (200M) foundation model | Official package, PyTorch backend |
+| Hugging Face Hub | — | Hosts the model weights; we pin exact commits (`configs/models.yaml`) and cache them in CI | The same model bytes every day |
 
 **Why our own ENTSO-E parser instead of entsoe-py.** The XML rules that matter for leakage and
 clock changes (curve type A03 compression, resolution per period, several time series per
@@ -393,9 +422,9 @@ How a change gets made:
 | Daily seal + score | `pipeline/daily.py`, `forecast.yml`, `score.yml` | `notes/modules/automation.md` | ✅ built, 6 tests |
 | Retrospective backtest | `pipeline/backtest.py` | `notes/modules/automation.md` | ✅ built |
 | Website | `site/build.py`, `templates/`, `static/` | `notes/modules/website.md` | ✅ built |
-| Foundation models | `models/chronos2.py`, `timesfm25.py` | — | ⬜ next |
+| Foundation models | `models/foundation.py` | `notes/modules/deep-models.md` | ✅ built, 3 tests |
 | Statistics (H1, H2, DM, bootstrap, Holm) | `eval/stats.py` | `notes/modules/statistics.md` | ✅ built, 6 tests |
-| Decision-focused (SPO+), NHITS | `models/dfl_spo.py`, `nhits.py` | — | ⬜ later |
+| Decision-focused (SPO+), NHITS, refit schedule | `models/dfl.py`, `nhits.py`, `registry.py`, `pipeline/tune_dfl.py` | `notes/modules/deep-models.md` | ✅ built, 7 tests |
 
 ---
 
@@ -446,6 +475,19 @@ How a change gets made:
 ## 12. Change log
 
 *One dated line per change: what and why. Newest first.*
+
+- **2026-12-18** — Backtest of all 13 models over 350 days (no model errors); results table in §3
+  rewritten. DFL λ = 0.1 and learning rate 1e-3 chosen on validation. H2 and H3 hold in both
+  windows; H1 not met; best model Chronos-2 with covariates.
+- **2026-12-18** — Added the remaining six models. Foundation models Chronos-2, Chronos-2 with
+  load/wind/solar covariates and TimesFM 2.5, run zero-shot on 28 days of prices with weights pinned
+  to exact Hugging Face commits. Decision-focused DFL-V3 (linear) and DFL-V4 (32-unit network)
+  trained with anchored SPO+ (loss, gradient and anchoring tested); NHITS written in PyTorch
+  because neuralforecast needs Ray. NHITS and DFL refit every 28 days; λ and learning rate chosen
+  on the validation window only (`tune_dfl`). Workflows now cache packages and model weights; the
+  forecast job may run 45 minutes. The website shows the H1/H2/H3 verdicts. torch 2.9.1,
+  chronos-forecasting 2.2.2 and transformers 4.57.6 pinned because Smart App Control blocks newer
+  versions on this laptop.
 
 - **2026-12-17** — Backfill complete (443 days, 1 Oct 2025 – 17 Dec 2026, all five series; only issue:
   wind/solar on 26 Oct 2025 lack the repeated hour). Full retrospective backtest run (350 days, no

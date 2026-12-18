@@ -128,8 +128,12 @@ def _solve_milp(prices: np.ndarray, p: BatteryParams) -> Schedule:
     return Schedule(c, d, s, profit(prices, c, d, p), True)
 
 
-def optimise(prices: np.ndarray, p: BatteryParams) -> Schedule:
-    """Return the profit-maximising schedule for a price vector of length H (92, 96 or 100)."""
+def optimise(prices: np.ndarray, p: BatteryParams, allow_milp: bool = True) -> Schedule:
+    """Return the profit-maximising schedule for a price vector of length H (92, 96 or 100).
+
+    ``allow_milp=False`` returns the pure LP solution even if it charges and discharges at once
+    (used inside SPO+ training, whose maths relies on the convex LP).
+    """
     prices = np.asarray(prices, dtype=float)
     if np.isnan(prices).any():
         raise ValueError("prices contain NaN")
@@ -140,7 +144,7 @@ def optimise(prices: np.ndarray, p: BatteryParams) -> Schedule:
     if res.status != 0:
         raise RuntimeError(f"battery LP failed: {res.message}")
     c, d, s = res.x[:h], res.x[h:2 * h], res.x[2 * h:]
-    if ((c > TOL) & (d > TOL)).any():
+    if allow_milp and ((c > TOL) & (d > TOL)).any():
         return _solve_milp(prices, p)
     c = np.where(c < TOL, 0.0, c)
     d = np.where(d < TOL, 0.0, d)

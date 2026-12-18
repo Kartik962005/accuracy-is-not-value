@@ -1,5 +1,7 @@
 # Every model, its wave and live start date. Hyperparameters are filled in from
 # Mukherjee & Panda (2026) when each model module is built, then locked in the preregistration.
+# Foundation-model weights are pinned to exact Hugging Face commits (checked 18 Dec 2026).
+# Packages: chronos-forecasting 2.2.2, timesfm 3.0.2, torch 2.9.1 (CPU).
 models:
   naive_d1:        {id: 1,  wave: 1, live_from: "2027-03-01", retrain: none}
   naive_week:      {id: 2,  wave: 1, live_from: "2027-03-01", retrain: none}
@@ -8,9 +10,12 @@ models:
   lear:            {id: 5,  wave: 1, live_from: "2027-03-01", retrain: weekly, max_history_days: 728}
   ew3:             {id: 6,  wave: 1, live_from: "2027-03-01", retrain: none, members: [ols, histgb, lear]}
   histgb_fund:     {id: 7,  wave: 1, live_from: "2027-03-01", retrain: weekly}
-  chronos2:        {id: 8,  wave: 1, live_from: "2027-03-01", retrain: none, context_qh: 2688}
-  chronos2_cov:    {id: 9,  wave: 1, live_from: "2027-03-01", retrain: none, context_qh: 2688}
-  timesfm25:       {id: 10, wave: 1, live_from: "2027-03-01", retrain: none, context_qh: 2688}
+  chronos2:        {id: 8,  wave: 1, live_from: "2027-03-01", retrain: none, context_qh: 2688,
+                    hf_repo: "amazon/chronos-2", hf_revision: "915ec4364a8c2ad819c5cbfaf17fb092943969b0"}
+  chronos2_cov:    {id: 9,  wave: 1, live_from: "2027-03-01", retrain: none, context_qh: 2688,
+                    hf_repo: "amazon/chronos-2", hf_revision: "915ec4364a8c2ad819c5cbfaf17fb092943969b0"}
+  timesfm25:       {id: 10, wave: 1, live_from: "2027-03-01", retrain: none, context_qh: 2688,
+                    hf_repo: "google/timesfm-2.5-200m-pytorch", hf_revision: "1d952420fba87f3c6dee4f240de0f1a0fbc790e3"}
   nhits:           {id: 11, wave: 2, live_from: "2027-05-01", retrain: every_28_days}
   dfl_v3:          {id: 12, wave: 2, live_from: "2027-05-01", retrain: every_28_days}
   dfl_v4:          {id: 13, wave: 2, live_from: "2027-05-01", retrain: every_28_days, hidden_units: 32}
