@@ -5,9 +5,9 @@
 secrets/
 
 # Raw market data belongs ONLY in the private repo ainv-data
-data/
-raw/
-ainv-data/
+/data/
+/raw/
+/ainv-data/
 *.parquet
 *.duckdb
 

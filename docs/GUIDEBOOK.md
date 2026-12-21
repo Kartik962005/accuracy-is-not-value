@@ -104,7 +104,8 @@ never published either.
 *Claude Code updates this after every change.*
 
 **Phase:** Build (Dec 2026). Claude Code builds and commits everything; data collects itself.
-**Next step:** your one-time GitHub setup in §4 (about 10 minutes). After that, nothing is daily.
+**Next step:** finish §4: add the `ENTSOE_API_KEY` secret, give the token access to `ainv-data`,
+and put a first commit (a README) in `ainv-data`. Then run `collect` again.
 
 | Area | Status |
 |---|---|
@@ -122,7 +123,7 @@ never published either.
 | Decision-focused models (anchored SPO+ DFL-V3/V4), NHITS | ✅ built + tested (18 Dec 2026); λ and learning rate tuned on validation only |
 | Website shows H1/H2/H3 verdicts with intervals | ✅ built (18 Dec 2026) |
 | Preregistration #1 on OSF | ⬜ you, before 25 Feb 2027 (needs your OSF account) |
-| Your one-time GitHub setup (§4) | ⬜ **to do (you)** |
+| Your one-time GitHub setup (§4) | 🟡 pushed, Pages on, `DATA_REPO_TOKEN` set (21 Dec 2026); still to do: `ENTSOE_API_KEY` secret, token access to `ainv-data`, first commit in `ainv-data` |
 
 **Results so far (retrospective, exploratory — not preregistered evidence).** 350 past days
 (1 Jan – 16 Dec 2026), all 13 models, inputs from the historical data vintage. Full numbers:
@@ -476,6 +477,9 @@ How a change gets made:
 
 *One dated line per change: what and why. Newest first.*
 
+- **2026-12-21** — Fixed `.gitignore`: the rule `data/` (meant for raw data) also hid the code
+  folder `src/ainv/data/`, so it was never committed and the first `tests` run on GitHub failed.
+  The raw-data rules now match only top-level folders (`/data/`, `/raw/`, `/ainv-data/`).
 - **2026-12-18** — Backtest of all 13 models over 350 days (no model errors); results table in §3
   rewritten. DFL λ = 0.1 and learning rate 1e-3 chosen on validation. H2 and H3 hold in both
   windows; H1 not met; best model Chronos-2 with covariates.
